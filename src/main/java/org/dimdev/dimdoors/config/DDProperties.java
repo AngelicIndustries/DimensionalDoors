@@ -140,6 +140,7 @@ public class DDProperties {
     public boolean UniversalLimboInNewWorlds;
     public String LimboEscapeDestination;
     public boolean LimboEscapeUnravelsLanding;
+    public String[] UndecayingBlocks;
     public int ExitSearchRadius;
 
     /**
@@ -671,6 +672,13 @@ public class DDProperties {
             500,
             "Sets the farthest distance that players may be moved at random when sent from Limbo to the Overworld. Must be greater than or equal to 0.")
             .getInt();
+        UndecayingBlocks = config.get(
+            Configuration.CATEGORY_GENERAL,
+            "Blocks That Don't Unravel",
+            new String[0],
+            "Blocks that Limbo leaves alone, as modid:name for every metadata or modid:name:meta for one. Dimensional "
+                + "Doors' own blocks (fabric, doors, rifts, fadeblooms) and anything with a tile entity never unravel.")
+            .getStringList();
         DoorRenderingEnabled = config.get(Configuration.CATEGORY_GENERAL, "Enable Door Rendering", true)
             .getBoolean(true);
         PortalRoundness = config.get(

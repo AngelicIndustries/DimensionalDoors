@@ -1,6 +1,10 @@
 package org.dimdev.dimdoors.world;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -9,9 +13,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.ForgeChunkManager;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.dimdev.dimdoors.DimDoors;
 import org.dimdev.dimdoors.blocks.DoorVariantBlock;
 import org.dimdev.dimdoors.config.DDProperties;
+
+import cpw.mods.fml.common.registry.GameRegistry;
 
 /**
  * Provides methods for applying Limbo decay. Limbo decay refers to the effect that most blocks placed in Limbo
@@ -19,6 +27,7 @@ import org.dimdev.dimdoors.config.DDProperties;
  */
 public class LimboDecay {
 
+    private static final Logger LOG = LogManager.getLogger("DimDoors");
     private static final int MAX_DECAY_SPREAD_CHANCE = 100;
     private static final int DECAY_SPREAD_CHANCE = 50;
     private static final int CHUNK_SIZE = 16;
@@ -30,6 +39,10 @@ public class LimboDecay {
     private final Random random;
     private final DDProperties properties;
     private Block[] blocksImmuneToDecay = null;
+    /** The config's Blocks That Don't Unravel: each block's metadata that stay, or an empty set for all of them. */
+    private Map<Block, Set<Integer>> undecaying = new HashMap<>();
+    /** The list undecaying was read from; the config screen puts in a new one when it changes. */
+    private String[] undecayingFrom;
 
     public LimboDecay(DDProperties properties) {
         this.properties = properties;
@@ -147,8 +160,50 @@ public class LimboDecay {
         return false;
     }
 
+    /** Whether the config keeps this block, at this metadata, from unraveling. */
+    private boolean isUndecaying(Block block, int metadata) {
+        if (properties.UndecayingBlocks != undecayingFrom) readUndecaying(properties.UndecayingBlocks);
+        Set<Integer> kept = undecaying.get(block);
+        return kept != null && (kept.isEmpty() || kept.contains(metadata));
+    }
+
+    /** Reads modid:name and modid:name:meta entries; ones naming no block are logged and left out. */
+    private void readUndecaying(String[] entries) {
+        Map<Block, Set<Integer>> read = new HashMap<>();
+        for (String entry : entries) {
+            String name = entry.trim();
+            Integer metadata = null;
+            int last = name.lastIndexOf(':');
+            if (last > name.indexOf(':') && name.substring(last + 1)
+                .matches("\\d+")) {
+                metadata = Integer.valueOf(name.substring(last + 1));
+                name = name.substring(0, last);
+            }
+            int split = name.indexOf(':');
+            Block block = split > 0 ? GameRegistry.findBlock(name.substring(0, split), name.substring(split + 1))
+                : null;
+            if (block == null) {
+                LOG.warn("Blocks That Don't Unravel: no block {}", entry);
+                continue;
+            }
+            Set<Integer> kept = read.get(block);
+            if (metadata == null) {
+                read.put(block, new HashSet<Integer>());
+            } else if (kept == null) {
+                kept = new HashSet<>();
+                kept.add(metadata);
+                read.put(block, kept);
+            } else if (!kept.isEmpty()) {
+                kept.add(metadata);
+            }
+        }
+        undecaying = read;
+        undecayingFrom = entries;
+    }
+
     /**
-     * Checks if a block can decay. We will not decay air, certain DD blocks, or containers.
+     * Checks if a block can decay. We will not decay air, certain DD blocks, blocks the config keeps, or anything with
+     * a tile entity.
      */
     private boolean canDecayBlock(Block block, World world, int x, int y, int z) {
         if (block.isAir(world, x, y, z)) {
@@ -162,6 +217,10 @@ public class LimboDecay {
             if (block == getBlocksImmuneToDecay()[k]) {
                 return false;
             }
+        }
+
+        if (isUndecaying(block, world.getBlockMetadata(x, y, z))) {
+            return false;
         }
 
         // Anything with a tile entity, not only vanilla's containers: many mods' chests and machines don't extend
