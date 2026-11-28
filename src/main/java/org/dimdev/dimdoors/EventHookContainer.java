@@ -109,8 +109,14 @@ public class EventHookContainer {
 
         Entity entity = event.entity;
         // Deaths are the server's. A mod that kills a player on the client as well (Blood Magic's sacrificial dagger)
-        // fires this there too, where there's no Limbo to move them to.
-        if (entity.worldObj.isRemote) return true;
+        // fires this there too, where there's no Limbo to move them to. When the server is going to wake the player in
+        // Limbo, the client's half of the death is cancelled too: left to run, it shrinks the player and flags them
+        // dead,
+        // and they stay tilted on the floor though the server has them alive.
+        if (entity.worldObj.isRemote) {
+            if (entity instanceof EntityPlayer && wakesInLimbo(entity.worldObj.provider)) event.setCanceled(true);
+            return true;
+        }
 
         if (properties.LimboEnabled && properties.LimboReturnsInventoryEnabled
             && entity instanceof EntityPlayer
@@ -189,6 +195,17 @@ public class EventHookContainer {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Whether a player dying here is sent to Limbo instead, as far as the client can tell: the server decides, and the
+     * world's Universal Limbo setting is only known where the server runs.
+     */
+    private boolean wakesInLimbo(WorldProvider provider) {
+        if (!properties.LimboEnabled) return false;
+        if (provider instanceof PocketProvider || isSeamlessLimboDeath(provider)) return true;
+        return worldProperties != null && worldProperties.UniversalLimboEnabled
+            && provider.dimensionId != properties.LimboDimensionID;
     }
 
     /** Whether dying here wakes a player up again in Limbo without the death screen. */
