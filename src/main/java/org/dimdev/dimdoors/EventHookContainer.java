@@ -111,10 +111,16 @@ public class EventHookContainer {
         // Deaths are the server's. A mod that kills a player on the client as well (Blood Magic's sacrificial dagger)
         // fires this there too, where there's no Limbo to move them to. When the server is going to wake the player in
         // Limbo, the client's half of the death is cancelled too: left to run, it shrinks the player and flags them
-        // dead,
-        // and they stay tilted on the floor though the server has them alive.
+        // dead. The client also takes the full health the server wakes them with: at 0 it opens the death screen and
+        // counts deathTime up until the server's health arrives, and nothing counts it back, so the player stays
+        // tilted on the floor though the server has them alive.
         if (entity.worldObj.isRemote) {
-            if (entity instanceof EntityPlayer && wakesInLimbo(entity.worldObj.provider)) event.setCanceled(true);
+            if (entity instanceof EntityPlayer && wakesInLimbo(entity.worldObj.provider)) {
+                EntityPlayer player = (EntityPlayer) entity;
+                player.setHealth(player.getMaxHealth());
+                player.deathTime = 0;
+                event.setCanceled(true);
+            }
             return true;
         }
 
