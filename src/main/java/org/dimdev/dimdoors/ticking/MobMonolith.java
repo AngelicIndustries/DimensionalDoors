@@ -39,6 +39,8 @@ public class MobMonolith extends EntityFlying implements IMob {
 
     public float pitchLevel;
     private short aggro = 0;
+    /** The part of a tick's aggro that doesn't make a whole point yet, for teleport times that don't divide evenly. */
+    private float aggroCarry = 0;
     private int soundTime = 0;
 
     private static DDProperties properties = null;
@@ -183,11 +185,11 @@ public class MobMonolith extends EntityFlying implements IMob {
                 if (aggro < EYE_OPEN) {
                     aggro += isDangerous() ? OPENING_RATE : 36;
                 } else if (this.worldObj.provider.dimensionId == properties.LimboDimensionID) {
-                    if (isDangerous()) aggro++;
+                    if (isDangerous()) addAggro(properties.LimboMonolithTeleportTime);
                     else aggro += 36;
                 } else {
                     // Aggro increases faster outside of Limbo
-                    aggro += 3;
+                    addAggro(properties.MonolithTeleportTime);
                 }
             } else if (player == null || !isAggroed()) {
                 // Once it lets go (no player within the aggro range) or its aggro has run out, the eye shuts as fast
@@ -208,6 +210,14 @@ public class MobMonolith extends EntityFlying implements IMob {
             // Client side...
             aggro = this.dataWatcher.getWatchableObjectShort(AGGRO_WATCHER_INDEX);
         }
+    }
+
+    /** Adds a tick's aggro, at the rate that takes an open eye to the teleport in that many seconds. */
+    private void addAggro(double seconds) {
+        aggroCarry += (float) ((MAX_AGGRO - EYE_OPEN) / (seconds * 20));
+        int whole = (int) aggroCarry;
+        aggroCarry -= whole;
+        aggro += whole;
     }
 
     public int getTextureState() {

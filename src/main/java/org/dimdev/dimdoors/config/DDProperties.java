@@ -101,6 +101,8 @@ public class DDProperties {
     public boolean RebuildDoorsAtRifts;
     public int MonolithAggroRange;
     public int MonolithNoticeRange;
+    public double MonolithTeleportTime;
+    public double LimboMonolithTeleportTime;
     public double MonolithAggroScreenEffect;
     public boolean QuietLimboMonoliths;
     public double LimboFogDensity;
@@ -767,6 +769,25 @@ public class DDProperties {
             2,
             128)
             .getInt();
+        MonolithTeleportTime = config.get(
+            CATEGORY_ENTITY,
+            "Monolith Teleport Time",
+            2.5,
+            "How long, in seconds, a Monolith in a pocket dimension watches a player after opening its eye before it "
+                + "sends them to Limbo. Its eye takes another 0.65 seconds to open. Out of its sight, what it has built up "
+                + "runs down again, over 7.5 seconds at most.",
+            0.5,
+            120.0)
+            .getDouble();
+        LimboMonolithTeleportTime = config
+            .get(
+                CATEGORY_ENTITY,
+                "Limbo Monolith Teleport Time",
+                7.5,
+                "The same in Limbo, where Monoliths only send players away when Docile Monoliths in Limbo is false.",
+                0.5,
+                120.0)
+            .getDouble();
         MonolithAggroScreenEffect = config.get(
             CATEGORY_ENTITY,
             "Monolith Aggro Screen Effect",
