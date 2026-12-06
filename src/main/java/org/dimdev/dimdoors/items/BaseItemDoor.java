@@ -165,6 +165,7 @@ public abstract class BaseItemDoor extends ItemDoor {
                 && ((stack.getItem() instanceof BaseItemDoor) || PocketManager.getLink(x, y + 1, z, world) != null)) {
                 int orientation = MathHelper.floor_double((player.rotationYaw + 180.0F) * 4.0F / 360.0F - 0.5D) & 3;
                 placeDoorBlock(world, x, y, z, orientation, doorBlock);
+                playPlaceSound(world, x, y, z, doorBlock);
 
                 if (!player.capabilities.isCreativeMode) {
                     stack.stackSize--;
@@ -207,6 +208,7 @@ public abstract class BaseItemDoor extends ItemDoor {
                             int orientation = MathHelper
                                 .floor_double(((player.rotationYaw + 180.0F) * 4.0F / 360.0F) - 0.5D) & 3;
                             placeDoorBlock(world, x, y - 1, z, orientation, doorBlock);
+                            playPlaceSound(world, x, y - 1, z, doorBlock);
                             if (!(stack.getItem() instanceof BaseItemDoor)) {
                                 ((TileEntityDimDoor) world.getTileEntity(x, y, z)).hasGennedPair = true;
                             }
@@ -220,6 +222,17 @@ public abstract class BaseItemDoor extends ItemDoor {
             }
         }
         return false;
+    }
+
+    /** Vanilla places doors silently; this plays the door's place sound, as placing any other block does. */
+    public static void playPlaceSound(World world, int x, int y, int z, Block door) {
+        world.playSoundEffect(
+            x + 0.5,
+            y + 0.5,
+            z + 0.5,
+            door.stepSound.func_150496_b(),
+            (door.stepSound.getVolume() + 1.0F) / 2.0F,
+            door.stepSound.getPitch() * 0.8F);
     }
 
     public static boolean canPlace(World world, int x, int y, int z) {

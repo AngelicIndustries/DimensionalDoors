@@ -42,6 +42,7 @@ public class ItemQuartzDoor extends ItemDoor {
                     int i1 = MathHelper.floor_double((par2EntityPlayer.rotationYaw + 180.0F) * 4.0F / 360.0F - 0.5D)
                         & 3;
                     placeDoorBlock(par3World, par4, par5, par6, i1, block);
+                    BaseItemDoor.playPlaceSound(par3World, par4, par5, par6, block);
                     --par1ItemStack.stackSize;
                     return true;
                 }

@@ -72,6 +72,8 @@ public class EventHookContainer {
 
                 if (data.type() == DimensionType.PERSONAL) {
                     DimDoors.sendChat(event.entityPlayer, ("Something prevents the Warp Door from tunneling out here"));
+                    // Only one side gets here: a click the client cancels never reaches the server
+                    event.entityPlayer.playSound(DimDoors.modid + ":rift.refused", 1.0F, 1.0F);
                     event.setCanceled(true);
                     return;
                 }

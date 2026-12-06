@@ -7,4 +7,14 @@ big_*.ogg          Drone_C_Simple_Tonal [loop] by cabled_mess, CC0              
 close_small_*.ogg  Spooky Sucking Air by hykenfreak, CC BY 4.0                   https://freesound.org/s/331620/
 close_big_*.ogg    BRAAM-HIT by vykroft, CC0                                     https://freesound.org/s/431316/
 
+cores.ogg, the shimmer when a missed Rift Remover or Rift Stabilizer lights up rift cores, is not glitched: an excerpt
+(2.48-2.72 s) of Long Bright Shimmer Pad by bassimat, CC0, https://freesound.org/s/858810/ (the page's HQ Ogg preview),
+made mono, 120 Hz high-passed, faded in over 3 ms and out over 40 ms, peak normalized to -6 dB.
+SHA-256 902651d580aa3487c5106d3c4ff7955db7e83d9aba5de6fbe8e76948c51ec879
+
+refused.ogg, when a Warp Door can't tunnel out of a personal pocket or a Rift Stabilizer meets a stable rift, is not
+glitched either: an excerpt (0.32-0.59 s) of Vinyl Stop Short by Qvantor, CC0, https://freesound.org/s/881747/ (the
+page's HQ Ogg preview), made mono, 120 Hz high-passed, faded in over 3 ms and out over 40 ms, peak normalized to -6 dB.
+SHA-256 efec865d7b325ff089d1bf07d0f90e78e5857188147c43b3a677e5618edc9757
+
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

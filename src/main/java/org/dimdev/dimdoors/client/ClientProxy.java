@@ -109,6 +109,15 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void riftToolMissed() {
+        // Holding use repeats the miss; only cores that aren't lit yet shimmer
+        if (System.currentTimeMillis() > RenderRift.showCoresUntil) {
+            Minecraft.getMinecraft().thePlayer.playSound(DimDoors.modid + ":rift.cores", 1.0F, 1.0F);
+        }
+        highlightRiftCores();
+    }
+
+    @Override
     public void riftClosing(TileEntityRift rift) {
         ClosingRifts.started(rift);
     }

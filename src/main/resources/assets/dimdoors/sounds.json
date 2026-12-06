@@ -22,6 +22,8 @@
     "rift.close.big.0": {"category":"block", "sounds":[{"name":"rift/close_big_og", "stream":false}]},
     "rift.close.big.1": {"category":"block", "sounds":[{"name":"rift/close_big_s7097", "stream":false}]},
     "rift.close.big.2": {"category":"block", "sounds":[{"name":"rift/close_big_s1724", "stream":false}]},
+    "rift.cores": {"category":"player", "sounds":[{"name":"rift/cores", "stream":false}]},
+    "rift.refused": {"category":"player", "sounds":[{"name":"rift/refused", "stream":false}]},
     "static": {"category":"block", "sounds":[{"name":"static/static", "stream":false}]},
     "trepidation.in": {"category":"player", "sounds":[{"name":"trepidation/in", "stream":false}]},
     "trepidation.out": {"category":"player", "sounds":[{"name":"trepidation/out", "stream":false}]},

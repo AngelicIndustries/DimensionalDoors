@@ -65,7 +65,7 @@ public class itemRiftRemover extends Item {
                 return stack;
             }
         }
-        DimDoors.proxy.highlightRiftCores();
+        DimDoors.proxy.riftToolMissed();
         return stack;
     }
 

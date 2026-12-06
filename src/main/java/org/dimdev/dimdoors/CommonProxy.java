@@ -148,6 +148,11 @@ public class CommonProxy implements IGuiHandler {
     /** Shows every rift's core for a while, after a rift tool misses (client only). */
     public void highlightRiftCores() {}
 
+    /**
+     * A Rift Remover or Rift Stabilizer missed: shows the rift cores, with a shimmer as they light up (client only).
+     */
+    public void riftToolMissed() {}
+
     /** Client: a rift has started closing, seen for the first time. */
     public void riftClosing(TileEntityRift rift) {}
 

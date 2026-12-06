@@ -62,7 +62,7 @@ public class ItemRiftStabilizer extends Item {
                     hit.sideHit,
                     hit.hitVec);
         } else {
-            DimDoors.proxy.highlightRiftCores();
+            DimDoors.proxy.riftToolMissed();
         }
         return stack;
     }
@@ -84,6 +84,7 @@ public class ItemRiftStabilizer extends Item {
         if (rift.isStabilized() || rift.shouldClose) {
             if (world.isRemote) {
                 player.addChatComponentMessage(new ChatComponentTranslation("info.riftStabilizer.already"));
+                player.playSound(DimDoors.modid + ":rift.refused", 1.0F, 1.0F);
             }
             return true;
         }

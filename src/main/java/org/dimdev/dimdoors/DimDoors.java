@@ -241,8 +241,10 @@ public class DimDoors {
 
         // Initialize blocks and items
         transientDoor = new TransientDoor(Material.iron, properties).setHardness(1.0F)
+            .setStepSound(Block.soundTypeMetal)
             .setBlockName("transientDoor");
         goldenDimensionalDoor = new BlockGoldDimDoor(Material.iron, properties).setHardness(1.0F)
+            .setStepSound(Block.soundTypeMetal)
             .setBlockName("dimDoorGold")
             .setBlockTextureName("itemGoldDimDoor");
 
@@ -254,6 +256,7 @@ public class DimDoors {
             .setBlockTextureName("itemQuartzDimDoor");
 
         goldenDoor = new BlockDoorGold(Material.iron).setHardness(0.1F)
+            .setStepSound(Block.soundTypeMetal)
             .setBlockName("doorGold")
             .setBlockTextureName("itemGoldDoor");
         blockDimWall = new BlockDimWall(0, Material.iron).setLightLevel(1.0F)
@@ -264,6 +267,7 @@ public class DimDoors {
             .setResistance(6000000.0F)
             .setBlockName("blockDimWallPerm");
         warpDoor = new WarpDoor(Material.wood, properties).setHardness(1.0F)
+            .setStepSound(Block.soundTypeWood)
             .setBlockName("dimDoorWarp")
             .setBlockTextureName("itemDimDoorWarp");
         blockLimbo = new BlockLimbo(15, Material.iron, properties.LimboDimensionID, limboDecay).setHardness(.2F)
@@ -272,14 +276,17 @@ public class DimDoors {
         blockSolidStatic = new BlockSolidStatic().setBlockName("blockSolidStatic");
         if (properties.FadebloomsEnabled) fadebloom = new BlockFadebloom(properties);
         unstableDoor = (new UnstableDoor(Material.iron, properties).setHardness(.2F)
+            .setStepSound(Block.soundTypeMetal)
             .setBlockName("chaosDoor")
             .setLightLevel(.0F)
             .setBlockTextureName("itemChaosDoor"));
         dimensionalDoor = (DimensionalDoor) (new DimensionalDoor(Material.iron, properties).setHardness(1.0F)
             .setResistance(2000.0F)
+            .setStepSound(Block.soundTypeMetal)
             .setBlockName("dimDoor")
             .setBlockTextureName("itemDimDoor"));
         transTrapdoor = (TransTrapdoor) (new TransTrapdoor(Material.wood).setHardness(1.0F)
+            .setStepSound(Block.soundTypeWood)
             .setBlockName("dimHatch"));
         blockRift = (BlockRift) (new BlockRift(Material.fire, properties).setHardness(1.0F)
             .setBlockName("rift"));
