@@ -12,8 +12,8 @@ import net.minecraft.util.ResourceLocation;
  * (Dark Limbo stops it at midnight, which turned them over). The eye overhead is alive. Now and then it blinks: its
  * lids narrow it to a slit, it is shut a moment, and it opens again, more slowly. Its pupil mostly rests in the middle,
  * drifting a little; unwatched, it keeps slowly looking aside, mostly sideways, holds there, often looks somewhere
- * else,
- * and comes back. Look up at it and it turns back to you, quickly but visibly, and seldom looks away while watched.
+ * else, and comes back. Look up at it and it turns back to you, quickly but visibly, and seldom looks away while
+ * watched. It seldom blinks while watched either: it holds the blink, and blinks soon after you look away.
  */
 public class LimboSkyProvider extends CustomSkyProvider {
 
@@ -25,6 +25,10 @@ public class LimboSkyProvider extends CustomSkyProvider {
 
     private static final int CLOSING_MS = 120, SHUT_MS = 100, OPENING_MS = 240;
     private static final int MIN_BLINK_GAP_MS = 4000, MAX_BLINK_GAP_MS = 14000;
+    /** The chance a blink that comes due while the eye is watched happens anyway, rather than waiting. */
+    private static final float BLINK_WATCHED = 0.2F;
+    /** A blink held back while watched comes this soon after the player looks away. */
+    private static final int MIN_HELD_BLINK_MS = 300, MAX_HELD_BLINK_MS = 1500;
     /** Narrower than this, the eye is drawn shut. */
     private static final float SLIT = 0.15F;
 
@@ -45,6 +49,7 @@ public class LimboSkyProvider extends CustomSkyProvider {
 
     private final Random random = new Random();
     private long blinkAt = -1;
+    private boolean blinking, blinkHeld;
     /** How open the eye overhead is this frame, from 0 (shut) to 1. */
     private float open = 1;
 
@@ -56,23 +61,50 @@ public class LimboSkyProvider extends CustomSkyProvider {
     @Override
     public void render(float partialTicks, WorldClient world, Minecraft mc) {
         long now = Minecraft.getSystemTime();
-        blink(now);
-        gaze(now, mc.renderViewEntity != null && mc.renderViewEntity.rotationPitch <= WATCHED_PITCH);
+        boolean watched = mc.renderViewEntity != null && mc.renderViewEntity.rotationPitch <= WATCHED_PITCH;
+        blink(now, watched);
+        gaze(now, watched);
         super.render(partialTicks, world, mc);
     }
 
-    private void blink(long now) {
+    void blink(long now, boolean watched) {
         if (blinkAt < 0) blinkAt = now + between(MIN_BLINK_GAP_MS, MAX_BLINK_GAP_MS);
+        if (!blinking) {
+            if (blinkHeld && !watched) {
+                blinkHeld = false;
+                blinkAt = now + between(MIN_HELD_BLINK_MS, MAX_HELD_BLINK_MS);
+            }
+            if (now < blinkAt) {
+                open = 1;
+                return;
+            }
+            if (watched && random.nextFloat() >= BLINK_WATCHED) {
+                // Watched, it mostly holds the blink for when the player looks away, and tries again later
+                blinkHeld = true;
+                blinkAt = now + between(MIN_BLINK_GAP_MS, MAX_BLINK_GAP_MS);
+                open = 1;
+                return;
+            }
+            blinking = true;
+            blinkHeld = false;
+            // From its start, though the sky wasn't drawn for a while (out of Limbo, a paused game)
+            blinkAt = now;
+        }
         long into = now - blinkAt;
-        if (into < 0) open = 1;
-        else if (into < CLOSING_MS) open = 1 - smooth(into / (float) CLOSING_MS);
+        if (into < CLOSING_MS) open = 1 - smooth(into / (float) CLOSING_MS);
         else if (into < CLOSING_MS + SHUT_MS) open = 0;
         else if (into < CLOSING_MS + SHUT_MS + OPENING_MS) {
             open = smooth((into - CLOSING_MS - SHUT_MS) / (float) OPENING_MS);
         } else {
             open = 1;
+            blinking = false;
             blinkAt = now + between(MIN_BLINK_GAP_MS, MAX_BLINK_GAP_MS);
         }
+    }
+
+    /** How open the eye overhead is, from 0 (shut) to 1. */
+    float openness() {
+        return open;
     }
 
     private void gaze(long now, boolean watched) {
