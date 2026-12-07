@@ -2,7 +2,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 
     // Angelica's dynamic light API for the carried Fadebloom (ItemFadebloom), optional at runtime.
-    compileOnly("com.github.GTNewHorizons:Angelica:2.2.49:dev") { transitive = false }
+    compileOnly("com.github.GTNewHorizons:Angelica:2.2.51:dev") { transitive = false }
 
     // AngelLib's sound range and width for the Monoliths' sounds (MonolithSounds), optional at runtime.
     compileOnly("industries.angelic.angellib:AngelLib:1.0.4:dev") { transitive = false }
