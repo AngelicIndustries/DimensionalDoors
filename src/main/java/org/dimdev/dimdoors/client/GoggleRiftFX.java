@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 
-import org.dimdev.dimdoors.core.PocketManager;
+import org.dimdev.dimdoors.world.PocketProvider;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -22,11 +22,17 @@ public class GoggleRiftFX extends EntityFireworkSparkFX {
     private float field_92051_aB;
     private float field_92052_aC;
     private boolean field_92053_aD;
+    /**
+     * Whether it's in a pocket dimension, from the world's provider: PocketManager's data isn't there once the client
+     * has left the server, while particles still draw.
+     */
+    private final boolean inPocket;
 
     public GoggleRiftFX(World par1World, double par2, double par4, double par6, double par8, double par10, double par12,
         EffectRenderer par14EffectRenderer) {
 
         super(par1World, par2, par4, par6, par12, par12, par12, par14EffectRenderer);
+        this.inPocket = par1World.provider instanceof PocketProvider;
         this.motionX = par8;
         this.motionY = par10;
         this.motionZ = par12;
@@ -110,8 +116,7 @@ public class GoggleRiftFX extends EntityFireworkSparkFX {
         float f13 = (float) (this.prevPosZ + (this.posZ - this.prevPosZ) * par2 - interpPosZ);
         float f14 = 0F;
 
-        if (PocketManager.createDimensionData(worldObj)
-            .isPocketDimension()) {
+        if (inPocket) {
             f14 = 0.7F;
         }
 
